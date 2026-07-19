@@ -1,6 +1,10 @@
 import { RoleModel, type RoleDocument } from './role.model.js';
 
 export class RoleRepository {
+  public findAll(): Promise<RoleDocument[]> {
+    return RoleModel.find().lean<RoleDocument[]>().exec();
+  }
+
   public findByIds(ids: string[]): Promise<RoleDocument[]> {
     return RoleModel.find({ _id: { $in: ids } }).lean<RoleDocument[]>().exec();
   }

@@ -1,10 +1,13 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { assignRoles, createUser, deleteUser, getUsers } from '../api/users-api';
+import { assignRoles, createUser, deleteUser, getRoles, getUsers } from '../api/users-api';
 import type { CreateUserInput } from '../types/users';
 const key = ['users'];
 
-export const useUsers = () => useQuery({ queryKey: key, queryFn: getUsers });
+export const useUsers = (enabled = true) => useQuery({ queryKey: key, queryFn: getUsers, enabled });
+
+export const useRoles = (enabled = true) =>
+  useQuery({ queryKey: ['roles'], queryFn: getRoles, enabled });
 
 export const useUserMutations = () => {
   const client = useQueryClient();

@@ -10,11 +10,16 @@ import { env } from './config/env.js';
 import { AuthController } from './features/auth/auth.controller.js';
 import { createAuthRouter } from './features/auth/auth.routes.js';
 import { AuthService } from './features/auth/auth.service.js';
+import { RoleController } from './features/roles/role.controller.js';
 import { RoleRepository } from './features/roles/role.repository.js';
 import { RoleService } from './features/roles/role.service.js';
 import { UserController } from './features/users/user.controller.js';
 import { UserRepository } from './features/users/user.repository.js';
-import { createMeRouter, createRoleRouter, createUserRouter } from './features/users/user.routes.js';
+import {
+  createMeRouter,
+  createRoleRouter,
+  createUserRouter,
+} from './features/users/user.routes.js';
 import { UserService } from './features/users/user.service.js';
 import { swaggerSpec } from './infrastructure/swagger.js';
 
@@ -25,6 +30,7 @@ export const createApp = (): express.Express => {
   const authService = new AuthService(users);
   const userController = new UserController(userService);
   const authController = new AuthController(authService);
+  const roleController = new RoleController(roleService);
   const app = express();
   app.set('trust proxy', 1);
   app.use(helmet());
@@ -33,9 +39,15 @@ export const createApp = (): express.Express => {
   app.use(cookieParser());
   app.use(morgan('combined'));
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-  app.use('/api/v1/auth', rateLimit({ windowMs: 15 * 60_000, max: 10, standardHeaders: true, legacyHeaders: false }), createAuthRouter(authController));
+  const loginRateLimiter = rateLimit({
+    windowMs: 15 * 60_000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+  app.use('/api/v1/auth', createAuthRouter(authController, loginRateLimiter));
   app.use('/api/v1/users', createUserRouter(userController, authService));
-  app.use('/api/v1/roles', createRoleRouter(userController, authService));
+  app.use('/api/v1/roles', createRoleRouter(userController, roleController, authService));
   app.use('/api/v1/me', createMeRouter(userController, authService));
   app.use(notFoundHandler);
   app.use(errorHandler);

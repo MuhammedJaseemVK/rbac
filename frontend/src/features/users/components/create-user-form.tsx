@@ -13,14 +13,12 @@ export function CreateUserForm({ roles }: { roles: Role[] }) {
   const form = useForm<UserInput>({
     resolver: zodResolver(userSchema),
     defaultValues: {
-      roleIds: roles.find((role) => role.name === 'user')
-        ? [roles.find((role) => role.name === 'user')!.id]
-        : [],
+      roleId: roles.find((role) => role.name === 'user')?.id ?? '',
     },
   });
   const { create } = useUserMutations();
   const submit = form.handleSubmit((values) =>
-    create.mutate(values, { onSuccess: () => form.reset({ roleIds: values.roleIds }) }),
+    create.mutate(values, { onSuccess: () => form.reset({ roleId: values.roleId }) }),
   );
   
   return (
@@ -41,22 +39,22 @@ export function CreateUserForm({ roles }: { roles: Role[] }) {
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium" htmlFor="new-password">
-          Temporary password
+          Password
         </label>
         <Input id="new-password" type="password" {...form.register('password')} />
         <p className="text-xs text-red-700">{form.formState.errors.password?.message}</p>
       </div>
       <fieldset>
-        <legend className="mb-1 text-sm font-medium">Roles</legend>
+        <legend className="mb-1 text-sm font-medium">Role</legend>
         <div className="flex flex-wrap gap-3">
           {roles.map((role) => (
             <label key={role.id} className="flex items-center gap-1.5 text-sm">
-              <input type="checkbox" value={role.id} {...form.register('roleIds')} />
+              <input type="radio" value={role.id} {...form.register('roleId')} />
               {role.name}
             </label>
           ))}
         </div>
-        <p className="text-xs text-red-700">{form.formState.errors.roleIds?.message}</p>
+        <p className="text-xs text-red-700">{form.formState.errors.roleId?.message}</p>
       </fieldset>
       {create.isError && (
         <p role="alert" className="text-sm text-red-700 md:col-span-2">

@@ -10,7 +10,7 @@ import { getCurrentUser, getPermissions, logout } from '@/features/auth/api/auth
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { CreateUserForm } from '@/features/users/components/create-user-form';
 import { UsersTable } from '@/features/users/components/users-table';
-import { useUsers } from '@/features/users/hooks/use-users';
+import { useRoles, useUsers } from '@/features/users/hooks/use-users';
 
 export function Dashboard() {
   const router = useRouter();
@@ -26,7 +26,9 @@ export function Dashboard() {
     queryFn: getPermissions,
     retry: false,
   });
-  const { data: users = [] } = useUsers();
+  const canManage = permissions.includes('users:create');
+  const { data: users = [] } = useUsers(canManage);
+  const { data: roles = [] } = useRoles(canManage);
 
   useEffect(() => {
     if (profile) setSession(profile, permissions);
@@ -50,8 +52,6 @@ export function Dashboard() {
     clear();
     router.replace('/login');
   };
-
-  const canManage = permissions.includes('users:create');
 
   return (
     <main className="min-h-screen">
@@ -96,9 +96,9 @@ export function Dashboard() {
                   </p>
                 </div>
                 <div className="border-b p-5">
-                  <CreateUserForm roles={profile.roles} />
+                  <CreateUserForm roles={roles} />
                 </div>
-                <UsersTable roles={profile.roles} />
+                <UsersTable roles={roles} />
               </>
             ) : (
               <div className="p-6">

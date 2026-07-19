@@ -34,7 +34,7 @@ export class UserService {
   }
 
   public async create(input: CreateUserInput): Promise<UserResponse> {
-    const roles = await this.roleService.resolveRoles(input.roleIds);
+    const roles = await this.roleService.resolveRoles([input.roleId]);
     try {
       const passwordHash = await bcrypt.hash(input.password, 12);
       const user = await this.users.create({ ...input, passwordHash, roles: roles.map((role) => role.id) });
@@ -53,9 +53,9 @@ export class UserService {
     if (!deleted) throw new NotFoundError('User');
   }
 
-  public async assignRoles(userId: string, roleIds: string[]): Promise<UserResponse> {
-    await this.roleService.resolveRoles(roleIds);
-    const user = await this.users.assignRoles(userId, roleIds);
+  public async assignRoles(userId: string, roleId: string): Promise<UserResponse> {
+    await this.roleService.resolveRoles([roleId]);
+    const user = await this.users.assignRoles(userId, [roleId]);
     if (!user) throw new NotFoundError('User');
     return serializeUser(user);
   }

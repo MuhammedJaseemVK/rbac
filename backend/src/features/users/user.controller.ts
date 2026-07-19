@@ -26,7 +26,7 @@ export class UserController {
   };
 
   public assignRoles = async (request: Request, response: Response): Promise<void> => {
-    const { userId, roleIds } = request.body as { userId: string; roleIds: string[] };
-    response.status(200).json({ data: await this.users.assignRoles(userId, roleIds) });
+    const { userId, roleId } = request.body as { userId: string; roleId: string };
+    response.status(200).json({ data: await this.users.assignRoles(userId, roleId) });
   };
 }

@@ -16,7 +16,7 @@ export function UsersTable({ roles }: { roles: Role[] }) {
   const { remove, assign } = useUserMutations();
   const [target, setTarget] = useState<{ id: string; name: string } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [roleIds, setRoleIds] = useState<string[]>([]);
+  const [roleId, setRoleId] = useState<string | null>(null);
   
   if (isLoading) {
     return (
@@ -43,12 +43,6 @@ export function UsersTable({ roles }: { roles: Role[] }) {
       </p>
     );
   }
-
-  const toggleRole = (id: string) => {
-    setRoleIds((current) =>
-      current.includes(id) ? current.filter((roleId) => roleId !== id) : [...current, id],
-    );
-  };
 
   return (
     <>
@@ -77,9 +71,10 @@ export function UsersTable({ roles }: { roles: Role[] }) {
                       {roles.map((role) => (
                         <label key={role.id} className="flex items-center gap-1 text-xs">
                           <input
-                            type="checkbox"
-                            checked={roleIds.includes(role.id)}
-                            onChange={() => toggleRole(role.id)}
+                            type="radio"
+                            name={`edit-role-${entry.id}`}
+                            checked={roleId === role.id}
+                            onChange={() => setRoleId(role.id)}
                           />
                           {role.name}
                         </label>
@@ -88,10 +83,11 @@ export function UsersTable({ roles }: { roles: Role[] }) {
                         className="h-7 px-2"
                         aria-label="Save roles"
                         title="Save roles"
-                        disabled={!roleIds.length || assign.isPending}
+                        disabled={!roleId || assign.isPending}
                         onClick={() =>
+                          roleId &&
                           assign.mutate(
-                            { userId: entry.id, roleIds },
+                            { userId: entry.id, roleId },
                             { onSuccess: () => setEditingId(null) },
                           )
                         }
@@ -109,7 +105,7 @@ export function UsersTable({ roles }: { roles: Role[] }) {
                       disabled={!permissions.includes('roles:assign')}
                       onClick={() => {
                         setEditingId(entry.id);
-                        setRoleIds(entry.roles.map((role) => role.id));
+                        setRoleId(entry.roles[0]?.id ?? null);
                       }}
                     >
                       {entry.roles.map((role) => (

@@ -4,6 +4,7 @@ import { asyncHandler } from '../../common/utils/async-handler.js';
 import { validate } from '../../common/middleware/validate.js';
 import type { AuthService } from '../auth/auth.service.js';
 import { requireAuth, requirePermission } from '../auth/auth.middleware.js';
+import type { RoleController } from '../roles/role.controller.js';
 import { UserController } from './user.controller.js';
 
 const objectId = /^[a-fA-F0-9]{24}$/;
@@ -24,8 +25,7 @@ export const createUserRouter = (controller: UserController, auth: AuthService):
         minNumbers: 1,
         minSymbols: 1,
       }),
-      body('roleIds').isArray({ min: 1 }),
-      body('roleIds.*').matches(objectId),
+      body('roleId').matches(objectId),
       validate,
     ],
     asyncHandler(controller.create),
@@ -47,16 +47,20 @@ export const createMeRouter = (controller: UserController, auth: AuthService): R
   return router;
 };
 
-export const createRoleRouter = (controller: UserController, auth: AuthService): Router => {
+export const createRoleRouter = (
+  controller: UserController,
+  roleController: RoleController,
+  auth: AuthService,
+): Router => {
   const router = Router();
   router.use(requireAuth(auth));
+  router.get('/', requirePermission('users:read'), asyncHandler(roleController.list));
   router.post(
     '/assign',
     requirePermission('roles:assign'),
     [
       body('userId').matches(objectId),
-      body('roleIds').isArray({ min: 1 }),
-      body('roleIds.*').matches(objectId),
+      body('roleId').matches(objectId),
       validate,
     ],
     asyncHandler(controller.assignRoles),

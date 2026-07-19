@@ -10,7 +10,7 @@ export const userSchema = z.object({
     .regex(/[A-Z]/, 'Include an uppercase letter')
     .regex(/[0-9]/, 'Include a number')
     .regex(/[^A-Za-z0-9]/, 'Include a symbol'),
-  roleIds: z.array(z.string()).min(1, 'Assign at least one role'),
+  roleId: z.string().min(1, 'Assign a role'),
 });
 
 export type UserInput = z.infer<typeof userSchema>;
